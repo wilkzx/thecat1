@@ -127,6 +127,7 @@ h4{margin:14px 0 6px}
 .mbtn.c5{--a:#7be0d0;--b:#2bb5a3;--d:#177a6c}
 .mbtn.c6{--a:#9aa5c4;--b:#6b769c;--d:#434c6e}
 .mbtn.c7{--a:#ffd75e;--b:#f0a500;--d:#a87100}
+.mbtn.c8{--a:#ff9a8a;--b:#e8553f;--d:#a52f1e}
 #wint{background:rgba(0,0,0,.28);color:#fff;border-radius:99px;padding:7px 14px;text-shadow:0 1px 2px rgba(0,0,0,.4);backdrop-filter:blur(4px)}
 /* ===== TRYB FABULARNY ===== */
 #st{position:fixed;inset:0;z-index:70;display:none;background:#14101f;touch-action:none}
@@ -198,6 +199,7 @@ h4{margin:14px 0 6px}
       <button class="mbtn c6" onclick="G.openSettings()"><span class="mi">⚙️</span><span class="mx">OPCJE</span></button>
       <button class="mbtn c5" onclick="G.openAch()"><span class="mi">🏆</span><span class="mx">OSIĄGNIĘCIA</span></button>
     </div>
+    <button class="mbtn c8" onclick="G.openCode()"><span class="mi">🔑</span><span class="mx">WPISZ KOD<small>odblokuj sekrety</small></span></button>
   </div>
 </div>
 
@@ -951,7 +953,14 @@ function mpDraw(g,ents,tm){if(!MP.on)return;const mine=shKey();if(mine!=='w'&&mi
 function openMulti(){const on=MP.on;showPanel('🌐 Multiplayer',on?
  '<p class="dlg">✅ '+(MP.host?'Twój serwer: ':'Połączono z serwerem: ')+'<b>'+esc(MP.code)+'</b><br><small>Graczy: '+(Object.keys(MP.others).length+1)+'. Widzicie się w świecie oraz we wspólnym domu (domek w wiosce – meble z domu hosta, każdy może dokupić meble).'+(MP.host?' Podaj znajomym nazwę serwera i nie zamykaj tej karty gry.':'')+'</small></p><button class="btn big" onclick="G.mpPlay()">▶ Wejdź do gry</button><button class="btn big" style="background:#ef476f" onclick="G.mpLeave()">Rozłącz</button>'
  :'<p class="small">Jedna osoba tworzy serwer i podaje znajomym jego nazwę. Reszta wpisuje tę samą nazwę i dołącza. Każdy gra swoim kotem.</p><label>Nazwa serwera<input type="text" id="mpn" maxlength="16" value="'+esc(MP.code||'')+'" placeholder="np. koty123"></label><p class="small" id="mpst">'+esc(MP.msg||'')+'</p><div class="col" style="margin-top:8px"><button class="btn" onclick="G.mpHost()">🖥️ Stwórz serwer</button><button class="btn" onclick="G.mpJoin()">🚪 Dołącz do serwera</button></div>')}
-Object.assign(G,{openMulti,openHomes,home(w){closePanel();if(w==='own'&&!S.house)return;enterHouse(w)},mainSet(w){S.homeSel=w;openHomes()},
+/* ---------- kody ---------- */
+const CODE_URL='https://wilkzx.github.io/thecat/';
+const CODES=['thecat112','thecat6767'];
+function openCode(){showPanel('🔑 Wpisz kod','<p class="small">Masz tajny kod? Wpisz go poniżej.</p><label>Kod<input type="text" id="cdi" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="np. kod123"></label><p class="small" id="cdm"></p><div class="col" style="margin-top:8px"><button class="btn big" onclick="G.checkCode()">✔ Odblokuj</button></div>',{back:false});setTimeout(()=>{const i=$('#cdi');if(i){i.focus();i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')G.checkCode()}}},50)}
+function checkCode(){const v=($('#cdi').value||'').trim().toLowerCase();const m=$('#cdm');
+ if(CODES.includes(v)){m.textContent='✅ Kod poprawny! Przekierowuję…';try{sfx('coin')}catch(e){}setTimeout(()=>{location.href=CODE_URL},700)}
+ else{m.textContent='❌ Nieprawidłowy kod 😿'}}
+Object.assign(G,{openCode,checkCode,openMulti,openHomes,home(w){closePanel();if(w==='own'&&!S.house)return;enterHouse(w)},mainSet(w){S.homeSel=w;openHomes()},
  buyF(id,target){const it=ITEMS.find(i=>i.id===id);if(!it)return;const pr=Math.round(it.price*(hasEv('market')?.8:1));if(S.lvl<it.lvl||S.coins<pr){toast('Brak monet lub poziomu 😿');return}
   if(target==='shared'){if(!MP.hostConn||!MP.hostConn.open){toast('Brak połączenia z serwerem');return}S.coins-=pr;MP.sf[id]=1;try{MP.hostConn.send({t:'f',id})}catch(e){}}
   else{if(target==='own'&&!S.house)return;S.coins-=pr;S.furn[target][id]=1}
